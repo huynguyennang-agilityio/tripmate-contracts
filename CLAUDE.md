@@ -63,8 +63,8 @@ problem printed otherwise. `npm test` needs oasdiff for the CT2 tests: set
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request to `main` and on
-every push to `main`. The jobs `translations` and `breaking-change` are checks required on
+`.github/workflows/ci.yml` runs on every pull request to `develop` or `main` and on
+every push to either. The jobs `translations` and `breaking-change` are checks required on
 `main`; a check's name is its job's name:
 
 | Job | Runs |
@@ -72,7 +72,7 @@ every push to `main`. The jobs `translations` and `breaking-change` are checks r
 | `translations` | `npm ci`, installs oasdiff (the tests need it), `npm test`, and `node scripts/check-translations.js` |
 | `breaking-change` | Pull requests only: installs oasdiff and runs `node scripts/check-breaking.js` |
 
-Pushes to `main` also run the job `tag` (not required): it tags the merge
+Pushes to `develop` also run the job `tag` (not required): it tags the merge
 with `scripts/contract-version.js`, the only job with `contents: write`.
 The contract pipeline is in the EPIC-11 spec,
 [section 2.10](../tripmate-docs/docs/specs/epic-11/spec.md):

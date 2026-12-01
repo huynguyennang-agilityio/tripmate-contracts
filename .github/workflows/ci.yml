@@ -1,15 +1,15 @@
 # Contracts CI (EPIC-11 spec, section 2.9). `translations` and `breaking-change` are required checks
-# on `main`; the job `name` is the check's name, so keep the names stable. `tag` is not a required
-# check: it runs on pushes to `main` only and tags the merge, it does not judge it.
-# `breaking-change` (pull requests) and `tag` (pushes to `main`) are the contract pipeline of
+# on `develop` and `main`; the job `name` is the check's name, so keep the names stable. `tag` is not a required
+# check: it runs on pushes to `develop` only and tags the merge, it does not judge it.
+# `breaking-change` (pull requests) and `tag` (pushes to `develop`) are the contract pipeline of
 # section 2.10, card CT2.
 name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [develop, main]
   push:
-    branches: [main]
+    branches: [develop, main]
 
 permissions:
   contents: read
@@ -61,9 +61,10 @@ jobs:
 
   tag:
     name: tag
-    # Pushes to `main` only. Not a required check: it tags the merge, it does not judge it.
-    if: ${{ github.event_name == 'push' }}
-    # Only a merge whose tests pass on `main` is tagged. Not `breaking-change`: it is skipped on a
+    # Pushes to `develop` only (EPIC-11 spec, section 2.10): a release merge into `main` brings no
+    # contract change the last tag lacks. Not a required check: it tags the merge, it does not judge it.
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
+    # Only a merge whose tests pass on `develop` is tagged. Not `breaking-change`: it is skipped on a
     # push, and a skipped dependency would skip this job.
     needs: [translations]
     runs-on: ubuntu-latest
